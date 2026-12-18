@@ -1,36 +1,46 @@
-# Satellite Groundwater-Potential Screening — Venkatapur Pilot
+# AquaSense
+**Satellite screening for groundwater field surveys · Venkatapur, Telangana, India**
 
-**Pilot area:** Venkatapur, Korutla Mandal, Jagtial District, Telangana 505330, India.
+Can seasonal changes in satellite imagery help narrow down where to investigate groundwater? AquaSense compares optical, radar and terrain evidence in a 5 km study area around Venkatapur, Korutla Mandal, Jagtial District. The pilot tests which patterns hold up when the analysis assumptions change.
 
-**Goal:** build a satellite-only relative groundwater-potential screening workflow using transparent weighted overlay / multi-criteria decision analysis (MCDA).
+[Findings and limitations](docs/06_scenario_review.md) · [Python and QGIS setup](src/README.md) · [Satellite data plan](docs/04_public_satellite_data_plan.md)
 
-Satellites cannot directly detect groundwater, guarantee water, predict borewell yield or predict drilling depth. Scores describe relative screening potential within the study area, not probabilities of drilling success.
+## What the imagery revealed
 
-## Current workflow
+**Greenness and moisture usually moved together.** Across 81,423 pixels with usable observations after recurrent water exclusion, the vegetation index (NDVI) and moisture index (NDMI) changed in the same direction in **90.33%** of pixels. Both indices share a near-infrared band. Counting them as independent evidence could give vegetation patterns too much weight.
 
-The current milestone is a reproducible **exploratory evidence-review pilot**, using a user-confirmed centre and a 5 km planning buffer, not a verified village boundary. See the [scenario review](docs/06_scenario_review.md) for findings, assumptions and remaining gaps.
+![Seasonal NDVI and NDMI changes in 2023–2025. With a ±0.02 tolerance, 81.15 percent moved together, 4.16 percent moved in opposite directions and 14.69 percent had at least one near-zero change.](aquasense-optical-review.svg)
 
-Completed locally:
+The chart tests how much the result depends on small changes. With an illustrative ±0.02 tolerance, **81.15%** still moved together. The denominator stays the same. [Review the calculation](src/review_optical_confounding.py) · [Read the evidence](docs/06_scenario_review.md#findings-from-existing-sensitivity-outputs)
 
-- Sampled Sentinel-2 optical and Sentinel-1 radar seasonal indicators for **2023–2025**, a subset of the planned 2021–2025 baseline.
-- Copernicus GLO-30 terrain, TWI and drainage diagnostics, with upstream uncertainty exclusions.
-- Complete **May 2025** IMERG uncalibrated rainfall for two native grid cells; regional context only, not a seasonal baseline or village average.
-- Correlation, vegetation-confounding, temporal-consistency and water-mask reviews, plus drainage and hypothetical terrain-weight/normalization sensitivity checks.
-- A QGIS evidence project with **49 map/table layers**, a three-page report and a verified eleven-step offline review rebuild.
+> **Scope** — The 5 km radius is a planning buffer. Its boundary is unverified. The pilot has no verified borewell observations and cannot establish groundwater presence, yield, drilling depth or the probability of drilling success.
 
-The ten terrain-only scenarios are hypothetical setting scores. No final terrain-plus-surface weights, validated groundwater classes or borewell predictions have been selected. Village-boundary verification, wider rainfall coverage and independent crop/irrigation and hydrogeological assessment remain outstanding.
+## How the pilot works
 
-Follow [the public satellite data plan](docs/04_public_satellite_data_plan.md) for sources, periods, indicators, processing, weights and quality checks.
+```mermaid
+flowchart TD
+    A["Sentinel-2 · NDMI and NDVI"] --> C["Compare pre- and post-monsoon changes within each year"]
+    B["Sentinel-1 · same-orbit VV and VH"] --> C
+    C --> D["Check water masks, vegetation and common pixel coverage"]
+    E["Copernicus GLO-30"] --> F["Test slope, wetness and drainage assumptions"]
+    D --> G["Review separate evidence layers in QGIS"]
+    F --> G
+    H["IMERG · regional rainfall context"] --> G
+```
 
-1. Confirm the village boundary and buffered processing area.
-2. Inventory Sentinel-1, Sentinel-2, DEM-derived terrain/drainage and satellite rainfall.
-3. Create seasonal surface indicators on a common 30 m grid.
-4. Compare separate terrain and surface-evidence scenarios; document directions, redundancy and sensitivity before selecting any final combined MCDA weights.
-5. Prioritize further investigation. Consult a hydrogeologist and undertake appropriate field/geophysical checks before drilling decisions.
+| Evidence | Coverage | What the review tests |
+| --- | --- | --- |
+| Optical and radar | 2023–2025 · March–May vs October–December | Whether seasonal changes persist across years and masks |
+| Terrain | 10 hypothetical terrain scenarios | How weights and normalization affect rankings |
+| Rainfall | May 2025 · two native IMERG cells | Regional conditions only. The cells recorded 123.32 and 123.98 mm of uncalibrated rainfall. |
 
-No verified borewell labels are available. Do not use supervised machine learning or report predictive accuracy. The field-survey document and any older supervised-ML planning are optional future validation, not prerequisites for this phase. Future verified observations may support independent assessment; they are not current model inputs. See [src/README.md](src/README.md) for implemented scripts and their environments.
+The pilot keeps terrain and surface evidence separate. Before combining them in a weighted overlay, the next steps are to verify the village boundary, expand the rainfall record, assess crop and irrigation effects, and review the local hydrogeology. Any drilling decision requires independent field assessment.
 
-## Open the local review
+## Reproduce the review
+
+Start with the [environment and input instructions](src/README.md). The repository contains code and documentation. Generated maps, the report and the portable demo are stored locally. The offline workflow rebuilds **49 QGIS layers and tables** and a **three-page report** from cached inputs.
+
+### Local output paths
 
 - QGIS: `data/processed/integrated_evidence_review/venkatapur_evidence_review.qgz`.
 - Report: `data/processed/integrated_evidence_review/venkatapur_analysis_review.pdf`.
